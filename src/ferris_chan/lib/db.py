@@ -2,7 +2,7 @@ import pathlib
 
 import aiosqlite
 
-DB_PATH = pathlib.Path(__file__).parents[2].joinpath("bot.db")
+DB_PATH = pathlib.Path(__file__).parents[3].joinpath("bot.db")
 DB: aiosqlite.Connection
 
 async def connect_db():
@@ -10,6 +10,9 @@ async def connect_db():
     DB = await aiosqlite.connect(DB_PATH)
 
     return DB
+
+async def close_db():
+    await DB.close()
 
 async def commit_db():
     await DB.commit()

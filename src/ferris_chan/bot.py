@@ -29,3 +29,7 @@ class Client(commands.Bot):
             await self.load_extension("jishaku")
 
         await self.tree.sync()
+
+    async def close(self) -> None:
+        await db.close_db()
+        await super().close()

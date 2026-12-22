@@ -98,6 +98,7 @@ class AnswerModal(discord.ui.Modal, title="回答"):
             "INSERT INTO solvers (post_id, user_id, rank) VALUES (?, ?, ?)",
             (post_id, user_id, rank),
         )
+        await db.commit_db()
         return rank
 
     def normalize(self, text: str) -> str:
@@ -282,7 +283,7 @@ class QuestionCog(commands.Cog):
         content = self.build_question_content(question_id, questions[question_id])
         for channel_id in await self.load_channels():
             try:
-                channel = self.bot.get_channel(channel_id) or await self.fetch_channel(channel_id)
+                channel = self.bot.get_channel(channel_id) or await self.bot.fetch_channel(channel_id)
                 post_id = await self.create_post(question_id)
                 await channel.send(content, view=build_view(post_id))
             except Exception:
