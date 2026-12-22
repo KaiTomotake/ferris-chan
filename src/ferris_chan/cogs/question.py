@@ -194,7 +194,7 @@ def build_view(post_id: int) -> discord.ui.View:
     view.add_item(AnswerButton(post_id))
     return view
 
-class Question(commands.Cog):
+class QuestionCog(commands.Cog):
     def __init__(self, bot: commands.Bot):
         super().__init__()
 
@@ -235,7 +235,8 @@ class Question(commands.Cog):
         return view
 
     async def load_channels(self) -> list[int]:
-        return [row[0] for row in await DB.execute("SELECT channel_id FROM channels")]
+        cursor = await DB.execute("SELECT channel_id FROM channels")
+        return [row[0] for row in await cursor.fetchall()]
 
     @discord.app_commands.command(name="set", description="問題を送信するチャンネルを設定します")
     @discord.app_commands.guild_only
@@ -268,13 +269,13 @@ class Question(commands.Cog):
 
     @tasks.loop(time=datetime.time(hour=5, minute=0, tzinfo=JST))
     async def daily_question(self) -> None:
-        channel = self.bot.get_channel(1533504892503855166)
+        channel = self.bot.get_channel(1576202936822927512)
         await channel.send("start daily_question...")
         try:
-            questions = await self.load_questions()
-            question_id = next_question_id(questions, load_counter())
-            save_counter(int(question_id))
-        except Exception:
+            questions = await asyncio.to_thread(self.load_questions)
+            question_id = next_question_id(questions, await load_counter())
+            await save_counter(int(question_id))
+        except Exception as e:
             print("問題の読み込みに失敗しました")
             return
 
@@ -296,4 +297,4 @@ class Question(commands.Cog):
         self.daily_question.start()
 
 async def setup(bot):
-    await bot.add_cog(Question(bot))
+    await bot.add_cog(QuestionCog(bot))
