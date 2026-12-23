@@ -39,7 +39,7 @@ class RustCompiler(commands.Cog):
     @commands.command(name="compile", description="Rustをコンパイルします。")
     async def compiler_command(self, ctx: commands.Context, *, code: str):
         async with ctx.typing():
-            source_code = code.removeprefix("```").removesuffix("```").removeprefix("rust")
+            source_code = code.removeprefix("```").removesuffix("```").removeprefix("rust").removeprefix("rs")
             async with aiohttp.ClientSession() as session:
                 payload = {
                     "source": source_code,
@@ -76,9 +76,11 @@ class RustCompiler(commands.Cog):
                     if stdout:
                         embeds.append(discord.Embed(description=f"{self.remove_ansi(stdout)}", title="出力結果"))
                     if stderr:
-                        embeds.append(discord.Embed(description=f"{self.remove_ansi(stderr)}", title="エラー結果").set_author(name=f"{ctx.author.name}", icon_url=ctx.author.display_avatar.url))
+                        embeds.append(discord.Embed(description=f"{self.remove_ansi(stderr)}", title="エラー結果"))
                     if embeds == []:
                         embeds.append(discord.Embed(description="出力結果はありません。").set_author(name=f"{ctx.author.name}", icon_url=ctx.author.display_avatar.url))
+                    else:
+                        embeds[-1].set_author(name=f"{ctx.author.name}", icon_url=ctx.author.display_avatar.url)
 
                     await ctx.reply(
                         embeds=embeds
