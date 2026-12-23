@@ -27,9 +27,8 @@ ANSI_ESCAPE = re.compile(
     r'\x1B(?:[@-Z\\-_]|\[[0-?]*[ -/]*[@-~])'
 )
 
-CODE_BLOCK = re.compile(r'```(?:(?:rust|rs)?[ \t]*\n)?(.*?)```', re.DOTALL | re.IGNORECASE)
+CODE_BLOCK = re.compile(r'```(?:(?:rust|rs)?[ \t]*\n)?(.*)```', re.DOTALL | re.IGNORECASE)
 
-# embed の上限(説明文4096文字・合計6000文字)に収まる長さ
 MAX_OUTPUT_LENGTH = 2500
 
 def extract_code(text: str) -> str:
@@ -37,7 +36,6 @@ def extract_code(text: str) -> str:
     return match[1] if match else text
 
 def join_lines(lines: list[dict[str, typing.Any]] | None) -> str:
-    # APIは改行を除いた1行ごとの配列で出力を返す
     return "\n".join(item.get("text", "") for item in lines or [])
 
 class RustCompiler(commands.Cog):
@@ -90,7 +88,6 @@ class RustCompiler(commands.Cog):
 
                 stdout = join_lines(result.get("stdout"))
                 stderr = join_lines(result.get("stderr"))
-                # コンパイルエラーの詳細は buildResult 側に入る
                 build_result = result.get("buildResult") or {}
                 if build_result.get("code", 0) != 0:
                     stderr = join_lines(build_result.get("stderr")) or stderr

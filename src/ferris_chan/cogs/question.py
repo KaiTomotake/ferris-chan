@@ -86,7 +86,6 @@ class AnswerModal(discord.ui.Modal, title="回答"):
             return json.load(f)
 
     async def add_solver(self, post_id: int, user_id: int) -> int | None:
-        # 同時に正解した場合に順位が重複しないよう、確認から登録までを直列化する
         async with solver_lock:
             if await (await DB.execute(
                 "SELECT 1 FROM solvers WHERE post_id = ? AND user_id = ?",
@@ -274,7 +273,6 @@ class QuestionCog(commands.Cog):
 
     @tasks.loop(time=datetime.time(hour=5, minute=0, tzinfo=JST))
     async def daily_question(self) -> None:
-        # ログ用チャンネルへの送信に失敗しても、出題は続ける
         log_channel = self.bot.get_channel(1576202936822927512)
         if log_channel is not None:
             try:
@@ -304,7 +302,6 @@ class QuestionCog(commands.Cog):
 
     @commands.Cog.listener("on_ready")
     async def on_ready(self):
-        # on_ready は再接続のたびに呼ばれる
         if not self.daily_question.is_running():
             self.daily_question.start()
 

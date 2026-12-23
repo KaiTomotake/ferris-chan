@@ -314,7 +314,6 @@ class VerifyCog(commands.Cog):
             if image is None:
                 await channel.send(embed=panel_embed, view=view)
             else:
-                # コマンドの添付ファイルは一時的なものなので、パネルに添付し直す
                 filename = f"panel{pathlib.Path(image.filename).suffix}"
                 file = await image.to_file(filename=filename)
                 panel_embed.set_image(url=f"attachment://{filename}")

@@ -13,7 +13,6 @@ async def connect_db():
 
 async def close_db():
     global DB
-    # ログイン失敗時など、接続前に呼ばれることもある
     if DB is None:
         return
     conn, DB = DB, None
