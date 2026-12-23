@@ -1,0 +1,9 @@
+README.md
+pyproject.toml
+src/ferris_chan/__main__.py
+src/ferris_chan/bot.py
+src/ferris_chan.egg-info/PKG-INFO
+src/ferris_chan.egg-info/SOURCES.txt
+src/ferris_chan.egg-info/dependency_links.txt
+src/ferris_chan.egg-info/requires.txt
+src/ferris_chan.egg-info/top_level.txt

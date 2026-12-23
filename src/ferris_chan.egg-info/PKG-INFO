@@ -1,0 +1,17 @@
+Metadata-Version: 2.4
+Name: ferris_chan
+Version: 0.1.0
+Summary: Rust Developers JP Discord BOT
+Author-email: Kai Tomotake <kaitomotake@mail.rust-lang.jp>
+Requires-Python: >=3.14
+Description-Content-Type: text/markdown
+Requires-Dist: discord.py==2.7.1
+Requires-Dist: python-dotenv==1.2.4
+Requires-Dist: Pillow==13.0.0
+Requires-Dist: aiosqlite>=0.22.1
+Requires-Dist: jishaku>=2.8.1
+
+# Ferris-chan BOT
+
+Rust Developers JP専用のDiscord BOTです。
+今はPythonで書いていますが、将来的にはRustで書きたいと考えています。
