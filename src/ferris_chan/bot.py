@@ -32,5 +32,7 @@ class Client(commands.Bot):
         await self.tree.sync()
 
     async def close(self) -> None:
-        await db.close_db()
-        await super().close()
+        try:
+            await super().close()
+        finally:
+            await db.close_db()

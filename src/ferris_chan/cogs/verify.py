@@ -1,4 +1,5 @@
 import io
+import pathlib
 import secrets
 import typing
 
@@ -305,14 +306,18 @@ class VerifyCog(commands.Cog):
             description=description,
             color=discord.Colour.blurple(),
         )
-        if image is not None:
-            panel_embed.set_image(url=image.url)
         view = discord.ui.View(timeout=None)
         view.add_item(VerificationButton(verify_type.value, role.id))
 
         await interaction.response.defer(ephemeral=True)
         try:
-            await channel.send(embed=panel_embed, view=view)
+            if image is None:
+                await channel.send(embed=panel_embed, view=view)
+            else:
+                filename = f"panel{pathlib.Path(image.filename).suffix}"
+                file = await image.to_file(filename=filename)
+                panel_embed.set_image(url=f"attachment://{filename}")
+                await channel.send(embed=panel_embed, view=view, file=file)
         except discord.Forbidden:
             await interaction.followup.send(
                 "このチャンネルにパネルを送信する権限がありません。", ephemeral=True
