@@ -69,6 +69,7 @@ async def load_counter() -> int | None:
     row = await (await DB.execute("SELECT value FROM counter WHERE id = 1")).fetchone()
     return row[0] if row else None
 
+solver_lock = asyncio.Lock()
 ranking_locks: collections.defaultdict[int, asyncio.Lock] = collections.defaultdict(asyncio.Lock)
 RANK_EMOJIS = {1: "🥇", 2: "🥈", 3: "🥉"}
 
@@ -85,21 +86,23 @@ class AnswerModal(discord.ui.Modal, title="回答"):
             return json.load(f)
 
     async def add_solver(self, post_id: int, user_id: int) -> int | None:
-        if await (await DB.execute(
-            "SELECT 1 FROM solvers WHERE post_id = ? AND user_id = ?",
-            (post_id, user_id),
-        )).fetchone():
-            return None
-        (count,) = await (await DB.execute(
-            "SELECT COUNT(*) FROM solvers WHERE post_id = ?", (post_id,)
-        )).fetchone()
-        rank = count + 1
-        await DB.execute(
-            "INSERT INTO solvers (post_id, user_id, rank) VALUES (?, ?, ?)",
-            (post_id, user_id, rank),
-        )
-        await db.commit_db()
-        return rank
+        # 同時に正解した場合に順位が重複しないよう、確認から登録までを直列化する
+        async with solver_lock:
+            if await (await DB.execute(
+                "SELECT 1 FROM solvers WHERE post_id = ? AND user_id = ?",
+                (post_id, user_id),
+            )).fetchone():
+                return None
+            (count,) = await (await DB.execute(
+                "SELECT COUNT(*) FROM solvers WHERE post_id = ?", (post_id,)
+            )).fetchone()
+            rank = count + 1
+            await DB.execute(
+                "INSERT INTO solvers (post_id, user_id, rank) VALUES (?, ?, ?)",
+                (post_id, user_id, rank),
+            )
+            await db.commit_db()
+            return rank
 
     def normalize(self, text: str) -> str:
         return unicodedata.normalize("NFKC", text).strip()
@@ -221,11 +224,12 @@ class QuestionCog(commands.Cog):
             "INSERT INTO posts (question_id, posted_date) VALUES (?, ?)",
             (question_id, today_jst()),
         )
+        await db.commit_db()
         return cur.lastrowid
 
     def build_question_content(self, question_id: str, question: dict[str, typing.Any]) -> str:
         return (
-            f"**問題 #{question_id}**（難易度: {question['difficulty']})\n"
+            f"**問題 #{question_id}**（難易度: {question['difficulty']}）\n"
             f"このプログラムの出力を答えよ。"
             f"```rs\n{question['code']}\n```"
         )
@@ -270,14 +274,19 @@ class QuestionCog(commands.Cog):
 
     @tasks.loop(time=datetime.time(hour=5, minute=0, tzinfo=JST))
     async def daily_question(self) -> None:
-        channel = self.bot.get_channel(1576202936822927512)
-        await channel.send("start daily_question...")
+        # ログ用チャンネルへの送信に失敗しても、出題は続ける
+        log_channel = self.bot.get_channel(1576202936822927512)
+        if log_channel is not None:
+            try:
+                await log_channel.send("start daily_question...")
+            except Exception as e:
+                print(f"開始ログの送信に失敗しました: {e!r}")
         try:
             questions = await asyncio.to_thread(self.load_questions)
             question_id = next_question_id(questions, await load_counter())
             await save_counter(int(question_id))
         except Exception as e:
-            print("問題の読み込みに失敗しました")
+            print(f"問題の読み込みに失敗しました: {e!r}")
             return
 
         content = self.build_question_content(question_id, questions[question_id])
@@ -286,8 +295,8 @@ class QuestionCog(commands.Cog):
                 channel = self.bot.get_channel(channel_id) or await self.bot.fetch_channel(channel_id)
                 post_id = await self.create_post(question_id)
                 await channel.send(content, view=build_view(post_id))
-            except Exception:
-                print("チャンネル %s への出題に失敗しました", channel_id)
+            except Exception as e:
+                print(f"チャンネル {channel_id} への出題に失敗しました: {e!r}")
 
     @daily_question.before_loop
     async def before_daily_question(self) -> None:
@@ -295,7 +304,9 @@ class QuestionCog(commands.Cog):
 
     @commands.Cog.listener("on_ready")
     async def on_ready(self):
-        self.daily_question.start()
+        # on_ready は再接続のたびに呼ばれる
+        if not self.daily_question.is_running():
+            self.daily_question.start()
 
 async def setup(bot):
     await bot.add_cog(QuestionCog(bot))

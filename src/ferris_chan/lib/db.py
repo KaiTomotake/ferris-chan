@@ -3,7 +3,7 @@ import pathlib
 import aiosqlite
 
 DB_PATH = pathlib.Path(__file__).parents[3].joinpath("bot.db")
-DB: aiosqlite.Connection
+DB: aiosqlite.Connection | None = None
 
 async def connect_db():
     global DB
@@ -12,7 +12,12 @@ async def connect_db():
     return DB
 
 async def close_db():
-    await DB.close()
+    global DB
+    # ログイン失敗時など、接続前に呼ばれることもある
+    if DB is None:
+        return
+    conn, DB = DB, None
+    await conn.close()
 
 async def commit_db():
     await DB.commit()
