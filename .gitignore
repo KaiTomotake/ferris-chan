@@ -2,3 +2,5 @@
 .env
 __pycache__
 bot.db
+
+ferris_chan.egg-info
