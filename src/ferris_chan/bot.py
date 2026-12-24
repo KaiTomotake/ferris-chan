@@ -12,7 +12,7 @@ class Client(commands.Bot):
         intents = discord.Intents.none()
         intents.guilds = True
         intents.guild_messages = True
-        super().__init__(intents=intents, command_prefix=commands.when_mentioned_or("!"), help_command=None)
+        super().__init__(intents=intents, command_prefix=commands.when_mentioned_or("!"), help_command=None, strip_after_prefix=True)
 
     async def setup_hook(self) -> None:
         await db.init_db()
