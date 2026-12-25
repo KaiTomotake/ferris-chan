@@ -1,21 +1,5 @@
-import asyncio
-import collections
-import datetime
-import io
-import json
-import pathlib
-import random
-import secrets
-import typing
-import unicodedata
-
-from discord.ext import commands, tasks
+from discord.ext import commands
 import discord
-
-from PIL import Image, ImageDraw, ImageFont
-
-from lib import db
-DB = db.DB
 
 class CreditCog(commands.Cog):
     def __init__(self, bot: commands.Bot):
