@@ -5,6 +5,8 @@ import aiohttp
 from discord.ext import commands
 import discord
 
+import re
+
 COMPILER_ID = "r1850"
 URL = f"https://godbolt.org/api/compiler/{COMPILER_ID}/compile"
 HEADERS = {
