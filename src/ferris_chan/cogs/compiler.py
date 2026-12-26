@@ -1,20 +1,11 @@
 import asyncio
-import collections
-import datetime
-import io
-import json
-import pathlib
-import random
-import re
-import secrets
 import typing
-import unicodedata
 
 import aiohttp
-from discord.ext import commands, tasks
+from discord.ext import commands
 import discord
 
-from PIL import Image, ImageDraw, ImageFont
+import re
 
 COMPILER_ID = "r1850"
 URL = f"https://godbolt.org/api/compiler/{COMPILER_ID}/compile"

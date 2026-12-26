@@ -25,6 +25,7 @@ class Client(commands.Bot):
         await self.load_extension("cogs.verify")
         await self.load_extension("cogs.credit")
         await self.load_extension("cogs.compiler")
+        await self.load_extension("cogs.help")
 
         if os.environ.get('DEBUG') == "1":
             await self.load_extension("jishaku")
