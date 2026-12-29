@@ -11,9 +11,9 @@ class HelpCog(commands.Cog):
     async def help(self, interaction: discord.Interaction) -> None:
         await interaction.response.send_message(
             embed=discord.Embed(title=f"{self.bot.user.display_name}のコマンド一覧")
-            .add_field(name="Bot関連のコマンド", value="""`/help`
+            .add_field(name="Bot関連のコマンド", value="""</help:1587337226919088189>
 > Botのコマンド一覧を表示します。
-`/ping`
+</ping:1587337226919088190>
 > Botが動いているかを確認します。
 </credit:1579423763215163484>
 > クレジットを表示します
